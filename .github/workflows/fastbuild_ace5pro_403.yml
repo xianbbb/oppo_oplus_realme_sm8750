@@ -69,7 +69,7 @@ on:
         description: '是否开启内核级基带保护(阻止一切对非用户分区的写入，有效防止格机)'
         required: true
         type: boolean
-        default: 'true'
+        default: false
       ccache_debug:
         description: '是否上传 Ccache调试日志(用于调试, 无需要可关闭)'
         required: true
@@ -598,7 +598,7 @@ jobs:
         run: |
           cd kernel_workspace/common
           SYMFILE=""
-          for f in out/Module.symvers Module.symvers; do
+          for f in out/Module.symvers out/vmlinux.symvers Module.symvers; do
             [ -f "$f" ] && SYMFILE="$f" && break
           done
           BASE="$GITHUB_WORKSPACE/stock_403_Module.symvers"
