@@ -601,7 +601,17 @@ jobs:
           for f in out/Module.symvers out/vmlinux.symvers Module.symvers; do
             [ -f "$f" ] && SYMFILE="$f" && break
           done
-          BASE="$GITHUB_WORKSPACE/stock_403_Module.symvers"
+          BASE=""
+          for cand in "$GITHUB_WORKSPACE/stock_403_Module.symvers" "$PWD/stock_403_Module.symvers" "../stock_403_Module.symvers"; do
+            [ -f "$cand" ] && BASE="$cand" && break
+          done
+          if [ -z "$BASE" ]; then
+            for u in "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/stock_403_Module.symvers" "https://gh-proxy.com/https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/stock_403_Module.symvers"; do
+              echo "fetch abi baseline: $u"
+              if curl -fL --connect-timeout 20 --retry 3 -o /tmp/stock_403_Module.symvers "$u"; then BASE=/tmp/stock_403_Module.symvers; break; fi
+            done
+          fi
+          if [ -n "$BASE" ]; then echo "ABI baseline file: $BASE lines=$(wc -l < "$BASE")"; fi
           if [ -z "$SYMFILE" ]; then
             echo "ERROR: 未找到本次编译的 Module.symvers"
             exit 1
